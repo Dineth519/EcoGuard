@@ -1,0 +1,11 @@
+services:
+  ecoguard:
+    build: .
+    container_name: ecoguard
+
+    volumes:
+      - .:/app:Z
+
+    working_dir: /app
+
+    command: python --version
