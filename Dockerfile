@@ -11,4 +11,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY . .
 
-CMD ["python", "--version"]
+ENV PYTHONPATH=/app/src
+
+ENTRYPOINT ["python", "-m", "ecoguard.pipeline"]

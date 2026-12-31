@@ -1,0 +1,19 @@
+{
+  "latitude": 6.9000015,
+  "longitude": 79.899994,
+  "utc_offset_seconds": 0,
+  "timezone": "GMT",
+  "hourly_units": {
+    "time": "iso8601",
+    "pm10": "μg/m³",
+    "pm2_5": "μg/m³"
+  },
+  "hourly": {
+    "time": [
+      "2026-12-31T00:00",
+      "2026-12-31T01:00"
+    ],
+    "pm10": [6.9, 8.7],
+    "pm2_5": [6.6, 8.4]
+  }
+}

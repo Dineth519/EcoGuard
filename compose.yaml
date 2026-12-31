@@ -7,5 +7,3 @@ services:
       - .:/app:Z
 
     working_dir: /app
-
-    command: python --version
