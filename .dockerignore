@@ -7,3 +7,4 @@ __pycache__
 .ipynb_checkpoints
 data/raw/open_meteo
 data/processed/open_meteo
+data/plots

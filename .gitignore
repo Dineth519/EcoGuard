@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 data/raw/open_meteo/
 data/processed/open_meteo/
+data/plots/

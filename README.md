@@ -53,6 +53,20 @@ values, units, and source/data-type labels. Missing pollutant values are kept
 as empty CSV cells; invalid timestamps, mismatched arrays, negative values,
 and non-finite values cause the pipeline to fail explicitly.
 
+## Plot the latest forecast
+
+After collecting data, create a PNG line chart for the latest processed CSV:
+
+```bash
+docker compose run --rm --entrypoint python ecoguard \
+  -m ecoguard.plotting
+```
+
+The chart is saved under `data/plots/` and shows forecast PM2.5 and PM10 by
+valid time. To plot a specific CSV instead, pass `--input path/to/file.csv`.
+This is a simple way to inspect the collected forecast; it is not a dashboard
+or a pollution trend analysis.
+
 ## Project layout
 
 ```text
@@ -60,6 +74,7 @@ src/ecoguard/
   collectors/open_meteo.py       # Fetches forecast data
   processors/air_quality.py      # Validates and normalizes responses
   pipeline.py                    # CLI and pipeline orchestration
+  plotting.py                    # Writes a PNG chart from a processed CSV
 tests/
   fixtures/                      # Saved API response used by tests
 data/
@@ -72,6 +87,7 @@ data/
 - [x] Run the project in Docker.
 - [x] Fetch one location's forecast and preserve the raw response.
 - [x] Validate and normalize the hourly data; cover the pipeline with tests.
+- [x] Plot PM2.5 and PM10 from a processed forecast CSV.
 - [ ] Inspect repeated runs and data availability; decide whether measured
   station data is needed for the eventual prediction goal.
 - [ ] Build a simple forecasting baseline only after suitable historical

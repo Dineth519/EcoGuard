@@ -8,6 +8,7 @@ import httpx
 import pandas as pd
 
 from ecoguard.pipeline import run_pipeline
+from ecoguard.plotting import find_latest_csv, plot_forecast
 from ecoguard.processors.air_quality import normalize_response
 
 FIXTURE_PATH = Path(__file__).parent / "fixtures" / "open_meteo_air_quality.json"
@@ -85,6 +86,31 @@ class PipelineTests(unittest.TestCase):
 
         with self.assertRaisesRegex(ValueError, "must be finite"):
             normalize_response(snapshot)
+
+    def test_plotter_saves_chart_for_processed_forecast(self) -> None:
+        snapshot = {
+            "location": "Colombo",
+            "fetched_at_utc": "2026-12-31T11:00:00Z",
+            "request": {"latitude": 6.9271, "longitude": 79.8612},
+            "response": self.response,
+        }
+        dataframe = normalize_response(snapshot)
+
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            root = Path(temporary_directory)
+            input_path = root / "forecast.csv"
+            output_path = root / "plots" / "forecast.png"
+            dataframe.to_csv(input_path, index=False)
+
+            saved_path = plot_forecast(input_path, output_path)
+
+            self.assertEqual(saved_path, output_path)
+            self.assertGreater(saved_path.stat().st_size, 0)
+
+    def test_latest_csv_fails_clearly_when_directory_is_empty(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            with self.assertRaisesRegex(FileNotFoundError, "run the data pipeline first"):
+                find_latest_csv(Path(temporary_directory))
 
 
 if __name__ == "__main__":
