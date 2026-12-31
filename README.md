@@ -1,160 +1,93 @@
-# 🌍 EcoGuard
+# EcoGuard
 
-### Monitor. Predict. Protect.
+EcoGuard is a personal project for learning practical software and data
+engineering by exploring air quality around Colombo and Kelaniya, Sri Lanka.
+It is being built one small, testable milestone at a time.
 
-**EcoGuard** is an AI-powered multi-agent environmental monitoring and air pollution prediction system that integrates external environmental data sources, machine learning, and intelligent early warning capabilities.
+## Current status
 
-The system aims to monitor air quality, analyse environmental conditions, predict potential pollution levels, identify unusual environmental events, and provide timely warnings to help people make informed decisions.
+The first data pipeline is implemented. It fetches hourly PM2.5 and PM10
+forecasts from the [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api),
+saves each raw response, checks and normalizes the hourly data, then writes a
+CSV snapshot.
 
----
+This is a forecast-data pipeline, not a local air-quality sensor integration.
+Open-Meteo's air-quality values are model-based forecasts and should not be
+treated as ground-truth measurements for model training.
 
-## 🎯 Project Objectives
+## Run it
 
-- Monitor air quality using data from external environmental sources.
-- Collect and analyse weather and atmospheric data.
-- Predict future air pollution levels using machine learning.
-- Detect unusual environmental events and potential pollution incidents.
-- Assess environmental and potential health risks.
-- Generate intelligent early warnings and recommendations.
-- Provide accessible environmental information through an interactive dashboard.
+You need Docker and Docker Compose. From the project root:
 
----
-
-## 🧠 Multi-Agent Architecture
-
-EcoGuard is designed around a multi-agent architecture in which specialised agents collaborate to provide environmental intelligence.
-
-| Agent | Responsibility |
-|---|---|
-| Orchestrator Agent | Coordinates agents and manages workflows. |
-| Data Collection Agent | Collects environmental data from external sources. |
-| Air Quality Agent | Monitors and analyses air pollution levels. |
-| Weather Agent | Analyses weather conditions and patterns. |
-| Prediction Agent | Forecasts future air pollution levels. |
-| Event Detection Agent | Identifies unusual environmental events. |
-| Impact Analysis Agent | Analyses possible pollution sources and affected areas. |
-| Risk Assessment Agent | Evaluates environmental risk levels. |
-| Alert Agent | Generates warnings and recommendations. |
-
----
-
-## 🌐 Data Sources
-
-The system is planned to integrate publicly available environmental data sources and APIs, including:
-
-- [Open-Meteo](https://open-meteo.com/) – Weather and air quality data.
-- [OpenAQ](https://openaq.org/) – Ground-based air quality measurements.
-- [NASA FIRMS](https://firms.modaps.eosdis.nasa.gov/) – Satellite-based fire hotspot information.
-- [Copernicus CAMS](https://atmosphere.copernicus.eu/) – Atmospheric composition and air quality information.
-- [NASA POWER](https://power.larc.nasa.gov/) – Meteorological and solar data.
-
-*Data availability and geographical coverage will be evaluated during development.*
-
----
-
-## 🛠️ Planned Technology Stack
-
-| Component | Technology |
-|---|---|
-| Programming Language | Python |
-| Agent Orchestration | LangGraph |
-| Backend | FastAPI |
-| Machine Learning | Scikit-learn, XGBoost |
-| Database | PostgreSQL, TimescaleDB |
-| Frontend | React |
-| Data Visualisation | Recharts |
-| Maps | Leaflet |
-| Containerisation | Docker |
-
----
-
-## 🏗️ Project Structure
-
-```text
-EcoGuard/
-│
-├── agents/
-│   ├── orchestrator/
-│   ├── data_collection/
-│   ├── air_quality/
-│   ├── weather/
-│   ├── prediction/
-│   ├── event_detection/
-│   ├── impact_analysis/
-│   ├── risk_assessment/
-│   └── alert/
-│
-├── data_pipeline/
-│   ├── collectors/
-│   ├── processors/
-│   └── validators/
-│
-├── ml/
-│   ├── training/
-│   ├── models/
-│   └── evaluation/
-│
-├── backend/
-├── frontend/
-├── database/
-├── tests/
-├── docs/
-│
-├── docker-compose.yml
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
+```bash
+docker compose build
+docker compose run --rm ecoguard
 ```
 
----
+The default run requests a one-day forecast for Colombo. Each run writes a
+timestamped JSON response under `data/raw/open_meteo/` and a matching CSV under
+`data/processed/open_meteo/`. The raw response is kept for inspection and as
+input for future reprocessing. Generated snapshots are excluded from Git and
+Docker build context.
 
-## 🚀 Development Roadmap
+Optional arguments can change the location and forecast horizon:
 
-- [ ] Project initialization and environment setup.
-- [ ] External environmental data source integration.
-- [ ] Environmental data collection and processing pipeline.
-- [ ] Database design and implementation.
-- [ ] Air quality and weather monitoring agents.
-- [ ] Machine learning-based pollution prediction.
-- [ ] Environmental event detection.
-- [ ] Risk assessment and early warning system.
-- [ ] Multi-agent integration and orchestration.
-- [ ] Interactive web dashboard.
-- [ ] System testing and performance evaluation.
+```bash
+docker compose run --rm ecoguard \
+  --location Kelaniya \
+  --latitude 6.9553 \
+  --longitude 79.9210 \
+  --forecast-days 2
+```
 
----
+Run the automated tests in the same container:
 
-## 📍 Initial Target Area
+```bash
+docker compose run --rm --entrypoint python ecoguard \
+  -m unittest discover -s tests -v
+```
 
-The initial development will focus on **Colombo and Kelaniya, Sri Lanka**, with the long-term goal of expanding environmental monitoring and prediction capabilities across Sri Lanka.
+The processed CSV includes the requested coordinates, the model-grid
+coordinates returned by the API, fetch time, forecast-valid time, pollutant
+values, units, and source/data-type labels. Missing pollutant values are kept
+as empty CSV cells; invalid timestamps, mismatched arrays, negative values,
+and non-finite values cause the pipeline to fail explicitly.
 
----
+## Project layout
 
-## 🌱 Expected Outcomes
+```text
+src/ecoguard/
+  collectors/open_meteo.py       # Fetches forecast data
+  processors/air_quality.py      # Validates and normalizes responses
+  pipeline.py                    # CLI and pipeline orchestration
+tests/
+  fixtures/                      # Saved API response used by tests
+data/
+  raw/open_meteo/                # Collected JSON snapshots (generated)
+  processed/open_meteo/          # Normalized CSV snapshots (generated)
+```
 
-EcoGuard aims to provide:
+## Next milestones
 
-- Accessible air quality information.
-- Data-driven air pollution forecasts.
-- Early identification of potential environmental risks.
-- Location-based environmental insights.
-- Timely and understandable public warnings.
+- [x] Run the project in Docker.
+- [x] Fetch one location's forecast and preserve the raw response.
+- [x] Validate and normalize the hourly data; cover the pipeline with tests.
+- [ ] Inspect repeated runs and data availability; decide whether measured
+  station data is needed for the eventual prediction goal.
+- [ ] Build a simple forecasting baseline only after suitable historical
+  measurements are available, and evaluate it with time-ordered splits.
+- [ ] Consider a database, scheduled collection, API, or dashboard when the
+  data workflow gives a concrete reason to add one.
 
----
+## Current tools
 
-## 📌 Project Status
+| Area | Choice |
+|---|---|
+| Language | Python 3.12 |
+| Container | Docker and Docker Compose |
+| HTTP client | `httpx` |
+| Data handling | `pandas` |
+| Data source | Open-Meteo Air Quality API |
 
-<code>Early Development – Planning and Architecture Phase</code>
-
-This project is currently under development. Features, integrations, and system architecture may evolve as the project progresses.
-
----
-
-## 👨‍💻 Contributors
-
-Developed as an AI and software engineering project.
-
----
-
-**EcoGuard – Monitor. Predict. Protect.** 🌍
+Keep the project focused on learning: add each tool when the next milestone
+needs it, rather than starting with a large architecture.
