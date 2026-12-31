@@ -1,3 +1,5 @@
 httpx
 pandas
 matplotlib
+fastapi
+uvicorn[standard]

@@ -53,6 +53,18 @@ values, units, and source/data-type labels. Missing pollutant values are kept
 as empty CSV cells; invalid timestamps, mismatched arrays, negative values,
 and non-finite values cause the pipeline to fail explicitly.
 
+## View the CSV in a webpage
+
+After collecting data, start the simple CSV viewer:
+
+```bash
+docker compose up --build web
+```
+
+Open [http://localhost:8000](http://localhost:8000). The page displays the
+latest CSV from `data/processed/open_meteo/`; it does not fetch new data or
+calculate a current AQI status. Stop the server with `Ctrl+C`.
+
 ## Plot the latest forecast
 
 After collecting data, create a PNG line chart for the latest processed CSV:
